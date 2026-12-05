@@ -114,7 +114,10 @@ func (t *TimedTaskInfo) TableName() string {
 	return "timed_task_info"
 }
 
-func (t *TimedTaskInfo) BeforeSave(tx *gorm.DB) error {
+// BeforeCreate 只在创建时规范化 params(JSON NOT NULL 列不允许空串)。
+// 不能用 BeforeSave:部分字段更新(如 UpdateByFilter 只传 Status)时 GORM 会执行钩子,
+// 把空 Params 改写成 "{}" 后作为非零字段并入 UPDATE,导致任务的 params 被清空。
+func (t *TimedTaskInfo) BeforeCreate(tx *gorm.DB) error {
 	if t == nil {
 		return nil
 	}
